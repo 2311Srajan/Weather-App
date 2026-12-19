@@ -1,0 +1,6 @@
+<resources>
+    <color name="sky">#123A5A</color>
+    <style name="Theme.Weather" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+    </style>
+</resources>
