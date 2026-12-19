@@ -38,6 +38,18 @@ class WeatherScreenTest {
         compose.onNodeWithText("The connection is too slow.", substring = true).assertIsDisplayed()
     }
 
+    @Test fun adviceShowsForAFreshForecast() {
+        show(WeatherUiState(forecast = Forecast.Loaded(WEATHER)))
+        compose.onNodeWithText("1° colder than the actual temperature").assertIsDisplayed()
+        compose.onNodeWithText(ADVICE).assertIsDisplayed()
+    }
+
+    @Test fun adviceIsHiddenForAnOldForecast() {
+        show(WeatherUiState(forecast = Forecast.Loaded(WEATHER, refreshFailure = Failure.OFFLINE)))
+        compose.onNodeWithText("Feels like").assertIsDisplayed()
+        compose.onNodeWithText(ADVICE).assertDoesNotExist()
+    }
+
     @Test fun searchWithNoMatchSaysSo() {
         show(WeatherUiState(query = "zzzz", search = Search.Found(emptyList())))
         compose.onNodeWithText("No city found. Check the spelling.").assertIsDisplayed()
@@ -54,6 +66,7 @@ class WeatherScreenTest {
     }
 
     private companion object {
+        const val ADVICE = "A bit cool. Carry a light jacket."
         val BHOPAL = City("Bhopal", "Madhya Pradesh, India", 23.25, 77.4)
         val WEATHER = Weather(BHOPAL, 21.4, 20.0, 60, 8.0, 0, true, "2026-12-19T12:00", emptyList(), emptyList())
     }

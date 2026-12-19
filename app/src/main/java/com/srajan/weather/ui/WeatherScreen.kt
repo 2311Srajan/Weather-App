@@ -67,6 +67,8 @@ import com.srajan.weather.data.Failure
 import com.srajan.weather.data.Hour
 import com.srajan.weather.data.Sky
 import com.srajan.weather.data.Weather
+import com.srajan.weather.data.feelsLikeNote
+import com.srajan.weather.data.weatherAdvice
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -219,6 +221,9 @@ private fun LoadedView(forecast: Forecast.Loaded, onRefresh: () -> Unit) {
         Spacer(Modifier.height(20.dp))
         Now(weather, forecast.refreshing, onRefresh)
         Spacer(Modifier.height(24.dp))
+        // Advice from an old forecast could be wrong, so it is hidden until an update works.
+        FeelsLike(weather, showAdvice = forecast.refreshFailure == null)
+        Spacer(Modifier.height(16.dp))
         Hours(weather.hours)
         Spacer(Modifier.height(16.dp))
         Days(weather.days)
@@ -272,7 +277,26 @@ private fun Now(weather: Weather, refreshing: Boolean, onRefresh: () -> Unit) {
         style = MaterialTheme.typography.titleLarge,
     )
     Spacer(Modifier.height(4.dp))
-    Muted("Feels like ${degrees(weather.feelsLike)}, humidity ${weather.humidity}%, wind ${weather.windKmh.roundToInt()} km/h")
+    Muted("Humidity ${weather.humidity}%, wind ${weather.windKmh.roundToInt()} km/h")
+}
+
+@Composable
+private fun FeelsLike(weather: Weather, showAdvice: Boolean) {
+    PanelBox {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Feels like", style = MaterialTheme.typography.titleMedium)
+                Muted(feelsLikeNote(weather))
+            }
+            Text(degrees(weather.feelsLike), style = MaterialTheme.typography.headlineLarge)
+        }
+        if (showAdvice) {
+            Spacer(Modifier.height(12.dp))
+            weatherAdvice(weather) { format(it, "h a") }.forEach {
+                Text(it, Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
 }
 
 @Composable
