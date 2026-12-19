@@ -15,6 +15,7 @@ The screenshots come from the real app on an Android 14 emulator. `scripts/demo.
 ## What it does
 
 - Current weather, the next 24 hours and 7 days for any city.
+- **Feels like and advice:** how far the felt temperature is from the real one, what to wear, and a warning for a storm, snow, rain, strong wind or fog ahead.
 - The last forecast is saved on the phone. The app shows it at once, then updates it.
 - If an update fails, the old forecast stays with its time, the reason and **Retry**.
 - Offline, slow connection, server error and unreadable data each get their own message.
@@ -33,6 +34,7 @@ WeatherScreen  -- taps -->  WeatherViewModel  -- suspend calls -->  WeatherRepos
 | Screens, no state of their own | `ui/WeatherScreen.kt` |
 | State: loading, failed, loaded, search | `WeatherViewModel.kt` |
 | Network, saved forecast, failure types | `data/WeatherRepository.kt` |
+| Feels-like note and advice rules | `data/Advice.kt` |
 | API calls and JSON | `data/WeatherApi.kt` |
 
 Choices worth knowing:
@@ -40,6 +42,7 @@ Choices worth knowing:
 - **Rotation does not reload.** The ViewModel outlives the Activity. `collectAsStateWithLifecycle` stops collecting in the background.
 - **Search waits 350 ms.** Each key press cancels the last search job, so fast typing sends one request.
 - **Choosing a new city cancels the old request,** so a late answer cannot replace the new city.
+- **Advice is hidden when an update fails.** Old advice such as "Rain around 5 PM" could be wrong.
 - **`CancellationException` is rethrown.** A cancelled coroutine is not an error to show.
 
 ## Run it
@@ -48,14 +51,15 @@ Open the folder in Android Studio and press Run, or:
 
 ```bash
 ./gradlew installDebug
-./gradlew testDebugUnitTest          # 12 unit tests: ViewModel and repository
-./gradlew connectedDebugAndroidTest  # 5 Compose UI tests, needs a device
+./gradlew testDebugUnitTest          # 18 unit tests: ViewModel, repository and advice
+./gradlew connectedDebugAndroidTest  # 7 Compose UI tests, needs a device
 ```
 
-No API key is needed. GitHub Actions runs lint and all 17 tests on every push, the UI tests on an emulator.
+No API key is needed. GitHub Actions runs lint and all 25 tests on every push, the UI tests on an emulator.
 
 ## Limits
 
+- Advice uses simple fixed rules. It is not an official weather warning.
 - One city at a time, no location permission and no notifications.
 - The release APK is signed with a debug key and is not on the Play Store.
 
