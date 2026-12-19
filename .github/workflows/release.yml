@@ -2,7 +2,7 @@ name: Release APK
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
   contents: write
@@ -16,8 +16,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew testDebugUnitTest assembleRelease
-      - run: |
+      - name: Create a release when versionName is new
+        run: |
+          tag="v$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag already exists"; exit 0; fi
           cp app/build/outputs/apk/release/app-release.apk weather-app.apk
-          gh release create "$GITHUB_REF_NAME" weather-app.apk --title "Weather $GITHUB_REF_NAME" --notes "Install on Android 8.0 or later. Demo build, signed with a debug key."
+          gh release create "$tag" weather-app.apk --target "$GITHUB_SHA" --title "Weather $tag" --notes "Install on Android 8.0 or later. Demo build, signed with a debug key."
         env:
           GH_TOKEN: ${{ github.token }}
