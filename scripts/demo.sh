@@ -13,9 +13,8 @@ adb shell cmd connectivity airplane-mode enable; sleep 5
 start; sleep 4; shot 1-first-launch-offline
 adb shell cmd connectivity airplane-mode disable; sleep 15
 start; sleep 12; shot 2-forecast
-start; sleep 8
-adb shell input tap 400 280; sleep 2; adb shell input text Mumbai; sleep 6; shot 4-search
-start; sleep 8
 adb shell cmd connectivity airplane-mode enable; sleep 5
 start; sleep 5; shot 5-offline-saved-forecast
-adb shell cmd connectivity airplane-mode disable
+adb shell cmd connectivity airplane-mode disable; sleep 15
+start; sleep 8
+adb shell input tap 400 280; sleep 2; adb shell input text Mumbai; sleep 6; shot 4-search
