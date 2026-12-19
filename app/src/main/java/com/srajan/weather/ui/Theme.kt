@@ -1,8 +1,10 @@
 package com.srajan.weather.ui
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.srajan.weather.data.Sky
@@ -22,8 +24,10 @@ fun WeatherTheme(content: @Composable () -> Unit) {
             onSurface = Color.White,
             onSurfaceVariant = Color(0xFFD5E3EE),
         ),
-        content = content,
-    )
+    ) {
+        // There is no Surface behind the screen, so set the default text color here.
+        CompositionLocalProvider(LocalContentColor provides Color.White, content = content)
+    }
 }
 
 /** Background for the sky outside. Every pair is dark enough for white text. */
