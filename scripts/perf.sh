@@ -21,6 +21,16 @@ measure() { # name apk
 # Two rounds in swapped order, so a slow spell on the machine does not favour one APK.
 measure before "$1"; measure after "$2"
 measure after "$2"; measure before "$1"
+# R8 can break JSON reading without a crash, so check that the small APK shows a real forecast.
+adb uninstall $APP >/dev/null; adb install -r "$2" >/dev/null
+adb shell am start -W -n $APP/.MainActivity >/dev/null
+forecast=missing
+for _ in $(seq 1 20); do
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  if adb shell cat /sdcard/ui.xml | grep -q "Humidity"; then forecast=shown; break; fi
+  sleep 3
+done
+echo "PERF forecast in the small APK: $forecast"
 adb logcat -d -s AndroidRuntime:E > perf/crashes.txt
 python3 - "$1" "$2" <<'PY' | tee perf/result.txt
 import os, statistics, sys
@@ -32,3 +42,4 @@ for name, apk in zip(("before", "after"), sys.argv[1:]):
     print(f"PERF {name}: apk={os.path.getsize(apk)} bytes, cold start median={statistics.median(r)} ms, min={r[0]}, max={r[-1]}, n={len(r)}")
 print("PERF crashes:", open("perf/crashes.txt").read().count("FATAL EXCEPTION"))
 PY
+[ "$forecast" = shown ]

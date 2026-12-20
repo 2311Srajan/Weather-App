@@ -57,6 +57,17 @@ Open the folder in Android Studio and press Run, or:
 
 No API key is needed. GitHub Actions runs lint and all 25 tests on every push, the UI tests on an emulator.
 
+## Performance
+
+Turning on R8, which removes unused code and resources, gave:
+
+| | Before | After |
+|---|---|---|
+| Release APK | 7.16 MB | 1.30 MB |
+| Cold start, median of 30 | 1,324 ms | 1,021 ms |
+
+Measured on 20 December 2026 with `scripts/perf.sh` on an Android 14 emulator in GitHub Actions ([run](https://github.com/2311Srajan/Weather-App/actions/runs/50580114406)). Single launches varied from 802 to 2,426 ms, and a real phone will give other numbers.
+
 ## Limits
 
 - Advice uses simple fixed rules. It is not an official weather warning.
