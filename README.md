@@ -74,4 +74,4 @@ Measured on 20 December 2026 with `scripts/perf.sh` on an Android 14 emulator in
 - One city at a time, no location permission and no notifications.
 - The release APK is signed with a debug key and is not on the Play Store.
 
-Built with Claude Code. Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+Built with AI coding tools. Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
