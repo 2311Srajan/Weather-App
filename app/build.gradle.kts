@@ -13,13 +13,18 @@ android {
         applicationId = "com.srajan.weather"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
+            // R8 removes unused code. -Pminify=false builds the old way, for scripts/perf.sh to compare.
+            val shrink = providers.gradleProperty("minify").orNull != "false"
+            isMinifyEnabled = shrink
+            isShrinkResources = shrink
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             // Demo APK only. A store build needs its own signing key.
             signingConfig = signingConfigs.getByName("debug")
         }
